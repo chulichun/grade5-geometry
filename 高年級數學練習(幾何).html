@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高年級數學練習(幾何)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 溫潤紙張與原木風格的自訂樣式（確保無 CDN 也能完整顯示） */
+    :root {
+      --bg-paper: #FAF7F2;
+      --bg-warm: #F3EFE6;
+      --card-bg: #FFFFFF;
+      --text-main: #2D2A26;
+      --text-muted: #6B655D;
+      --border-soft: #E5DED2;
+      --accent-primary: #3B6E8C;
+      --accent-emerald: #2F7D63;
+      --accent-amber: #C47F17;
+      --accent-indigo: #4B56A6;
+      --accent-rose: #C84B55;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-paper) 0%, #F1F5F2 50%, var(--bg-warm) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      font-size: 20px;
+      line-height: 1.6;
+    }
+
+    /* 全域放大字體設定（平板、筆電與教室投影清晰可讀） */
+    header h1 {
+      font-size: clamp(28px, 3vw, 34px) !important;
+      line-height: 1.25 !important;
+    }
+    header p {
+      font-size: 15px !important;
+    }
+    #homeView h2 {
+      font-size: clamp(28px, 3.2vw, 34px) !important;
+      line-height: 1.3 !important;
+    }
+    #homeView h3 {
+      font-size: 25px !important;
+    }
+    #homeView .glass-card p,
+    #difficultyDesc {
+      font-size: 19px !important;
+      line-height: 1.6 !important;
+    }
+    .diff-btn {
+      font-size: 18px !important;
+      padding: 16px 18px !important;
+    }
+    .diff-btn span.font-black {
+      font-size: 19px !important;
+    }
+    .diff-btn p {
+      font-size: 16px !important;
+      line-height: 1.45 !important;
+      margin-top: 6px !important;
+    }
+    .unit-card h4 {
+      font-size: 23px !important;
+      line-height: 1.3 !important;
+    }
+    .unit-card p {
+      font-size: 18px !important;
+      line-height: 1.5 !important;
+    }
+    .unit-card span {
+      font-size: 16px !important;
+    }
+    #questionText {
+      font-size: clamp(22px, 2.4vw, 26px) !important;
+      line-height: 1.55 !important;
+    }
+    .option-btn {
+      font-size: 21px !important;
+      padding: 16px 20px !important;
+      line-height: 1.45 !important;
+    }
+    .option-btn > span:first-child {
+      width: 34px !important;
+      height: 34px !important;
+      font-size: 16px !important;
+    }
+    #hintBox,
+    #feedbackExplanation,
+    #feedbackTitle {
+      font-size: 19px !important;
+      line-height: 1.6 !important;
+    }
+    #hintBtn,
+    #nextQuestionBtn,
+    #muteToggleBtn,
+    header button {
+      font-size: 17px !important;
+    }
+    .drawer-panel {
+      max-width: 540px;
+    }
+    .drawer-panel h3 {
+      font-size: 24px !important;
+    }
+    .drawer-panel h4 {
+      font-size: 21px !important;
+    }
+    .drawer-panel ul,
+    .drawer-panel li {
+      font-size: 19px !important;
+      line-height: 1.65 !important;
+    }
+    #resultView h2 {
+      font-size: 30px !important;
+    }
+    #resultView button {
+      font-size: 18px !important;
+    }
+    footer p {
+      font-size: 16px !important;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 8px 24px -10px rgba(45, 42, 38, 0.12);
+    }
+
+    .btn-primary {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-primary);
+      transform: translateY(-1px);
+    }
+
+    .diff-btn {
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border-width: 2px;
+      border-style: solid;
+    }
+    .diff-btn:hover { transform: translateY(-1px); }
+    .diff-btn.active {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px -4px rgba(45, 42, 38, 0.16);
+    }
+
+    .unit-card {
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .unit-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -12px rgba(45, 42, 38, 0.18);
+      border-color: #CFC5B4;
+    }
+
+    .option-btn {
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-primary);
+      background-color: #F4F8FB;
+      transform: translateX(2px);
+    }
+    .option-btn:disabled { cursor: default; }
+
+    /* 虛線輔助線動畫 */
+    @keyframes dashDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    .helper-line {
+      stroke-dasharray: 6 5;
+      stroke-dashoffset: 120;
+      animation: dashDraw 0.7s ease forwards;
+    }
+
+    /* 抽屜動畫 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 24, 0.45);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background: #FAF7F2;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 自訂訊息視窗（取代 alert/confirm） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 24, 0.5);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      pointer-events: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    /* 提示訊息 Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2D2A26;
+      color: #FFFFFF;
+      padding: 14px 26px;
+      border-radius: 9999px;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-view { display: none !important; }
+    .svg-stage svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 border-b border-[#E5DED2] bg-[#FAF7F2]/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left cursor-pointer group">
+        <div class="w-10 h-10 rounded-2xl bg-[#3B6E8C] text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition-transform">
+          📐
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-[#2D2A26] leading-tight">
+            高年級數學練習(幾何)
+          </h1>
+          <p class="text-[11px] font-medium text-[#6B655D]">108 課綱互動數學練習</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="muteToggleBtn" onclick="toggleMute()" title="切換音效" class="px-3 py-2 rounded-xl border border-[#E5DED2] bg-white hover:bg-[#F3EFE6] text-xs sm:text-sm font-bold text-[#2D2A26] flex items-center gap-1.5 transition-colors cursor-pointer">
+          <span id="muteIcon">🔊</span>
+          <span class="hidden sm:inline" id="muteLabel">音效開</span>
+        </button>
+        <button onclick="openNotesDrawer()" class="px-3 sm:px-4 py-2 rounded-xl bg-[#2F7D63] hover:bg-[#25634E] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
+          <span>📒</span>
+          <span>重點筆記</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- ==================== 首頁視圖 ==================== -->
+    <section id="homeView" class="space-y-6">
+      <!-- 歡迎橫幅與統計 -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9DC] text-[#5C5346] text-xs font-bold">
+            ✨ 康軒版五上・五下幾何單元整合
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#2D2A26] tracking-tight">
+            準備好探索幾何世界了嗎？
+          </h2>
+          <p class="text-sm sm:text-base text-[#6B655D]">
+            先觀察圖形預測答案，再點擊「解題小提示」顯示隱藏的對稱軸與輔助線！每回合 10 題，答完還有錯題重練與重點詳解。
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 shrink-0">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-[#FAF7F2] border border-[#E5DED2] px-4 py-3 text-center min-w-[110px]">
+              <div class="text-xs font-bold text-[#6B655D]">累計答對</div>
+              <div id="statTotalCorrect" class="text-2xl font-black text-[#2F7D63] mt-0.5">0</div>
+            </div>
+            <div class="rounded-2xl bg-[#FAF7F2] border border-[#E5DED2] px-4 py-3 text-center min-w-[110px]">
+              <div class="text-xs font-bold text-[#6B655D]">最高連擊</div>
+              <div id="statBestCombo" class="text-2xl font-black text-[#C47F17] mt-0.5">0</div>
+            </div>
+          </div>
+          <button onclick="confirmResetProgress()" class="w-full px-4 py-2.5 rounded-2xl bg-[#FCEEEF] hover:bg-[#F8DADF] border border-[#ECC0C4] text-[#9E2A35] text-base font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <span>🗑️</span>
+            <span>紀錄歸零</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 難度切換器 -->
+      <div class="glass-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🎚️</span>
+            <h3 class="text-base sm:text-lg font-black text-[#2D2A26]">選擇挑戰難度</h3>
+          </div>
+          <span id="difficultyDesc" class="text-xs sm:text-sm font-medium text-[#6B655D]">
+            符合五年級康軒課綱標準，涵蓋公式推論、內角和與雙向換算。
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="difficultySelector">
+          <button onclick="setDifficulty('easy')" data-diff="easy" class="diff-btn rounded-2xl p-3.5 text-left border-[#BFE0D4] bg-[#EFF8F4] text-[#1D4E3D]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-black text-sm">🌱 基礎探索</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#D3EDE3] text-[#1D4E3D]">Basic</span>
+            </div>
+            <p class="text-[11px] text-[#3B6B5A] mt-1">名詞辨識與基本圖形特徵</p>
+          </button>
+
+          <button onclick="setDifficulty('medium')" data-diff="medium" class="diff-btn active rounded-2xl p-3.5 text-left border-[#E8B85C] bg-[#FFF8EA] text-[#6B4509]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-black text-sm">📘 標準精熟</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#F7E0B0] text-[#6B4509]">Standard</span>
+            </div>
+            <p class="text-[11px] text-[#8C6118] mt-1">課綱核心公式與雙向換算</p>
+          </button>
+
+          <button onclick="setDifficulty('hard')" data-diff="hard" class="diff-btn rounded-2xl p-3.5 text-left border-[#C4C9EA] bg-[#F1F2FB] text-[#2B3370]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-black text-sm">🚀 進階挑戰</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#D9DDF5] text-[#2B3370]">Advanced</span>
+            </div>
+            <p class="text-[11px] text-[#4B56A6] mt-1">逆向推理與複合角度應用</p>
+          </button>
+
+          <button onclick="setDifficulty('adaptive')" data-diff="adaptive" class="diff-btn rounded-2xl p-3.5 text-left border-[#D4CEC3] bg-[#F6F3ED] text-[#3D3831]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-black text-sm">🧠 自適應混合</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4DED3] text-[#3D3831]">Adaptive</span>
+            </div>
+            <p class="text-[11px] text-[#6B655D] mt-1">混合各級題目動態升降難度</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 單元卡片網格 -->
+      <div>
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-lg sm:text-xl font-black text-[#2D2A26] flex items-center gap-2">
+            <span>📚</span> 選擇練習單元
+          </h3>
+          <button onclick="confirmResetProgress()" class="text-xs font-bold text-[#8A8277] hover:text-[#C84B55] transition-colors cursor-pointer">
+            重置學習紀錄
+          </button>
+        </div>
+
+        <div id="unitCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 作答視圖 ==================== -->
+    <section id="quizView" class="hidden-view max-w-3xl mx-auto space-y-5">
+      <!-- 頂部狀態列 -->
+      <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <button onclick="confirmExitQuiz()" class="text-xs sm:text-sm font-bold text-[#6B655D] hover:text-[#2D2A26] flex items-center gap-1 cursor-pointer">
+          ← 返回首頁
+        </button>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="quizUnitBadge" class="px-2.5 py-1 rounded-lg bg-[#EFE9DC] text-[#4E463C] text-xs font-bold">單元名稱</span>
+          <span class="px-2.5 py-1 rounded-lg bg-[#EFF8F4] text-[#1D4E3D] text-xs font-bold">
+            得分：<span id="quizScore">0</span>
+          </span>
+          <span id="quizComboBadge" class="hidden px-2.5 py-1 rounded-lg bg-[#FFF3D6] text-[#8C5B0A] text-xs font-bold">
+            🔥 連擊 x<span id="quizComboNum">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-bold text-[#6B655D]">
+          <span>第 <span id="quizCurrentNum">1</span> 題 / 共 <span id="quizTotalNum">10</span> 題</span>
+          <span id="quizProgressPct">10%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#E5DED2] overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-[#3B6E8C] rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- 題目卡片 -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span id="questionTypeTag" class="px-2.5 py-1 rounded-lg bg-[#F3EFE6] text-[#5C5346] text-xs font-bold">選擇題</span>
+            <span id="questionDiffTag" class="px-2.5 py-1 rounded-lg bg-[#FFF3D6] text-[#6B4509] text-xs font-bold">📘 標準精熟</span>
+          </div>
+          <button id="hintBtn" onclick="toggleHint()" class="px-3 py-1.5 rounded-xl bg-[#FFF8EA] hover:bg-[#FEECC8] border border-[#E8B85C] text-[#6B4509] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+            <span>💡</span> <span>解題小提示</span>
+          </button>
+        </div>
+
+        <h3 id="questionText" class="text-lg sm:text-xl font-black text-[#2D2A26] leading-relaxed">
+          題目載入中...
+        </h3>
+
+        <!-- SVG 幾何圖形舞台 -->
+        <div class="rounded-2xl bg-[#FAF7F2] border border-[#E5DED2] p-4 sm:p-6">
+          <div id="questionSvgContainer" class="svg-stage"></div>
+          <p id="svgCaption" class="text-center text-[11px] font-medium text-[#8A8277] mt-2 hidden">
+            ✨ 已顯示幾何輔助線（虛線）
+          </p>
+        </div>
+
+        <!-- 提示盒 -->
+        <div id="hintBox" class="hidden rounded-2xl bg-[#FFF8EA] border border-[#E8B85C] p-3.5 text-sm text-[#6B4509] flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">💡</span>
+          <div>
+            <strong class="font-black">解題小提示：</strong>
+            <span id="hintText"></span>
+          </div>
+        </div>
+
+        <!-- 選項網格 -->
+        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- 作答回饋與詳解 -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2">
+          <div class="flex items-center gap-2">
+            <span id="feedbackIcon" class="text-xl"></span>
+            <h4 id="feedbackTitle" class="font-black text-base"></h4>
+          </div>
+          <p id="feedbackExplanation" class="text-sm leading-relaxed"></p>
+          <div class="pt-2 flex justify-end">
+            <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-black">
+              下一題 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 結算視圖 ==================== -->
+    <section id="resultView" class="hidden-view max-w-2xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 text-center space-y-6">
+        <div id="resultEmoji" class="text-6xl">🎉</div>
+        <div>
+          <p id="resultUnitName" class="text-xs sm:text-sm font-bold text-[#6B655D]">練習完成</p>
+          <h2 id="resultHeadline" class="text-2xl sm:text-3xl font-black text-[#2D2A26] mt-1">太棒了！表現出色</h2>
+          <div id="resultStars" class="text-3xl tracking-widest mt-2"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-[#FAF7F2] border border-[#E5DED2] p-3 sm:p-4">
+            <div class="text-[11px] font-bold text-[#6B655D]">本次得分</div>
+            <div id="resultScore" class="text-2xl sm:text-3xl font-black text-[#3B6E8C] mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-[#FAF7F2] border border-[#E5DED2] p-3 sm:p-4">
+            <div class="text-[11px] font-bold text-[#6B655D]">答對率</div>
+            <div id="resultAccuracy" class="text-2xl sm:text-3xl font-black text-[#2F7D63] mt-1">0%</div>
+          </div>
+          <div class="rounded-2xl bg-[#FAF7F2] border border-[#E5DED2] p-3 sm:p-4">
+            <div class="text-[11px] font-bold text-[#6B655D]">此難度最高</div>
+            <div id="resultBestScore" class="text-2xl sm:text-3xl font-black text-[#C47F17] mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="retryWrongBtn" onclick="retryWrongQuestions()" class="hidden px-5 py-3 rounded-xl bg-[#C84B55] hover:bg-[#AD3B44] text-white text-sm font-black shadow-sm transition-colors cursor-pointer">
+            🔁 錯題重練（<span id="wrongCountNum">0</span> 題）
+          </button>
+          <button onclick="restartCurrentUnit()" class="px-5 py-3 rounded-xl bg-[#3B6E8C] hover:bg-[#2F5A73] text-white text-sm font-black shadow-sm transition-colors cursor-pointer">
+            🔄 再挑戰一次
+          </button>
+          <button onclick="goHome()" class="px-5 py-3 rounded-xl bg-[#EFE9DC] hover:bg-[#E3DAC8] text-[#2D2A26] text-sm font-black transition-colors cursor-pointer">
+            🏠 返回首頁
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾署名 -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs font-medium text-[#8A8277]">
+    <p>高年級數學練習(幾何)｜108 課綱互動練習・朱禮群製作</p>
+  </footer>
+
+  <!-- ==================== 重點筆記側邊抽屜 ==================== -->
+  <div id="notesDrawer" class="drawer-backdrop" onclick="if(event.target===this) closeNotesDrawer()">
+    <div class="drawer-panel">
+      <div class="px-5 py-4 bg-white border-b border-[#E5DED2] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📒</span>
+          <h3 class="font-black text-lg text-[#2D2A26]">五年級幾何重點筆記</h3>
+        </div>
+        <button onclick="closeNotesDrawer()" class="w-8 h-8 rounded-lg bg-[#F3EFE6] hover:bg-[#E5DED2] text-[#2D2A26] font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-sm text-[#3D3831]">
+        <div class="rounded-2xl bg-white border border-[#E5DED2] p-4 space-y-1.5">
+          <h4 class="font-black text-[#3B6E8C] flex items-center gap-1.5">🔷 一、多邊形與扇形</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>正多邊形：</strong>每條邊一樣長，且每個內角一樣大。</li>
+            <li><strong>三角形三邊關係：</strong>任意兩邊長的和「大於」第三邊。</li>
+            <li><strong>三角形內角和：</strong>固定為 <strong>180°</strong>；四邊形為 <strong>360°</strong>。</li>
+            <li><strong>n 邊形內角和公式：</strong>(n − 2) × 180°。</li>
+            <li><strong>扇形圓心角：</strong>1/2 圓 = 180°、1/3 圓 = 120°、1/4 圓 = 90°。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-[#E5DED2] p-4 space-y-1.5">
+          <h4 class="font-black text-[#2F7D63] flex items-center gap-1.5">🦋 二、線對稱圖形</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            <li>對摺後兩邊完全重合的圖形就是線對稱圖形，摺線是<strong>對稱軸</strong>。</li>
+            <li><strong>對稱軸數量：</strong>等腰三角形 1 條、長方形 2 條、菱形 2 條、正三角形 3 條、正方形 4 條、正 n 邊形 n 條、圓形無限多條、一般平行四邊形 0 條。</li>
+            <li>對稱軸必<strong>垂直平分</strong>兩個對稱點的連線。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-[#E5DED2] p-4 space-y-1.5">
+          <h4 class="font-black text-[#4B56A6] flex items-center gap-1.5">🧊 三、柱體、錐體與球</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>n 角柱：</strong>底面 2 個、側面 n 個長方形。頂點 = 2n、邊 = 3n、面 = n + 2。</li>
+            <li><strong>n 角錐：</strong>底面 1 個、側面 n 個三角形。頂點 = n + 1、邊 = 2n、面 = n + 1。</li>
+            <li><strong>圓柱：</strong>2 個全等圓形底面 + 1 個長方形側面（展開）。</li>
+            <li><strong>圓錐：</strong>1 個圓形底面 + 1 個扇形側面（展開）。</li>
+            <li><strong>球體：</strong>任意方向的切面都是圓形。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-[#E5DED2] p-4 space-y-1.5">
+          <h4 class="font-black text-[#C47F17] flex items-center gap-1.5">⭕ 四、圓與扇形進階</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>半徑與直徑：</strong>直徑 = 半徑 × 2；圓規兩腳張開距離 = 半徑。</li>
+            <li><strong>時鐘角度：</strong>1 大格 = 360° ÷ 12 = <strong>30°</strong>。</li>
+            <li><strong>扇形比例：</strong>圓心角 ÷ 360° = 佔整個圓的幾分之幾。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 自訂確認視窗 ==================== -->
+  <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-[#E5DED2] space-y-5">
+      <h3 id="modalTitle" class="text-2xl font-black text-[#2D2A26]">提示</h3>
+      <p id="modalMessage" class="text-lg text-[#6B655D] leading-relaxed"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="modalCancelBtn" type="button" onclick="closeModal()" class="px-5 py-3 rounded-2xl bg-[#EFE9DC] hover:bg-[#E3DAC8] text-[#2D2A26] text-lg font-bold cursor-pointer transition-colors">取消</button>
+        <button id="modalConfirmBtn" type="button" class="px-5 py-3 rounded-2xl bg-[#C84B55] hover:bg-[#AD3B44] text-white text-lg font-bold cursor-pointer transition-colors">確定歸零</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 4. 題庫產生器（基礎探索為精選固定題；標準精熟／進階挑戰為無限隨機相似題）
+    // =========================================================================
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+    const POLYGON_NAMES = {
+      3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八',
+      9: '九', 10: '十', 11: '十一', 12: '十二'
+    };
+
+    const CIRCLE_FRACTIONS = [
+      { num: 1, den: 2, deg: 180 },
+      { num: 1, den: 3, deg: 120 },
+      { num: 1, den: 4, deg: 90 },
+      { num: 1, den: 5, deg: 72 },
+      { num: 1, den: 6, deg: 60 },
+      { num: 1, den: 8, deg: 45 },
+      { num: 1, den: 9, deg: 40 },
+      { num: 1, den: 10, deg: 36 },
+      { num: 1, den: 12, deg: 30 },
+      { num: 2, den: 3, deg: 240 },
+      { num: 3, den: 4, deg: 270 },
+      { num: 5, den: 6, deg: 300 },
+      { num: 3, den: 8, deg: 135 },
+      { num: 5, den: 8, deg: 225 },
+      { num: 7, den: 8, deg: 315 },
+      { num: 2, den: 5, deg: 144 },
+      { num: 3, den: 5, deg: 216 },
+      { num: 4, den: 5, deg: 288 },
+      { num: 5, den: 12, deg: 150 },
+      { num: 7, den: 12, deg: 210 }
+    ];
+
+    function gcd(a, b) {
+      let x = Math.abs(a), y = Math.abs(b);
+      while (y !== 0) { const t = y; y = x % y; x = t; }
+      return x || 1;
+    }
+
+    function formatFraction(num, den) {
+      const g = gcd(num, den);
+      return `${num / g}/${den / g}`;
+    }
+
+    function makeNumericOptions(correct, offsets = [-10, -5, 5, 10, 15], unit = '', allowZero = false) {
+      const set = new Set([correct]);
+      for (const off of shuffle(offsets)) {
+        if (set.size >= 4) break;
+        const v = correct + off;
+        if ((allowZero ? v >= 0 : v > 0) && !set.has(v)) set.add(v);
+      }
+      let step = 1;
+      while (set.size < 4) {
+        const candidate = correct + step * (Math.random() < 0.5 ? 2 : 3);
+        if ((allowZero ? candidate >= 0 : candidate > 0) && !set.has(candidate)) set.add(candidate);
+        step++;
+      }
+      const opts = shuffle([...set]);
+      return { options: opts.map(v => `${v}${unit}`), answerIndex: opts.indexOf(correct) };
+    }
+
+    function makeStringOptions(correct, pool) {
+      const set = new Set([correct]);
+      for (const item of shuffle(pool)) {
+        if (set.size >= 4) break;
+        if (item !== correct) set.add(item);
+      }
+      const opts = shuffle([...set]);
+      return { options: opts, answerIndex: opts.indexOf(correct) };
+    }
+
+    // -------------------------------------------------------------------------
+    // 動態 SVG 擴充（支援任意正 n 邊形對稱軸與自訂角柱/角錐標記）
+    // -------------------------------------------------------------------------
+    function regularPolygonSymmetrySvg(n, showAxes = false) {
+      const cx = 120, cy = 80, r = 56;
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const ang = (i * 2 * Math.PI) / n - Math.PI / 2;
+        pts.push({ x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) });
+      }
+      let axes = '';
+      if (showAxes) {
+        const drawCount = Math.min(n, 6);
+        for (let i = 0; i < drawCount; i++) {
+          const ang = (i * Math.PI) / n - Math.PI / 2;
+          const x1 = cx + (r + 14) * Math.cos(ang);
+          const y1 = cy + (r + 14) * Math.sin(ang);
+          const x2 = cx - (r + 14) * Math.cos(ang);
+          const y2 = cy - (r + 14) * Math.sin(ang);
+          axes += `<line class="helper-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#C84B55" stroke-width="1.8"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 240 160" width="240" height="160">
+        <polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="#EFF8F4" stroke="#2F7D63" stroke-width="2.5" stroke-linejoin="round"/>
+        ${axes}
+        <text x="120" y="85" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4E3D">正${POLYGON_NAMES[n] || n}邊形</text>
+      </svg>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 單元 1：多邊形與扇形 — 無限隨機產生器
+    // -------------------------------------------------------------------------
+    function genPolygonQuestion(level) {
+      if (level === 'medium') {
+        const kind = randInt(1, 5);
+        if (kind === 1) {
+          // 三角形未知角
+          const a1 = randInt(30, 75), a2 = randInt(30, 75), a3 = 180 - a1 - a2;
+          return {
+            unit: 'polygon', level: 'medium', type: '選擇題',
+            text: `下圖三角形中，兩個角分別是 ${a1}° 和 ${a2}°，第三個角（?）是多少度？`,
+            svg: SVG.triangleAngles(`${a1}°`, `${a2}°`, '?'),
+            hint: '三角形的三個內角加起來固定是 180°。',
+            explanation: `180° − ${a1}° − ${a2}° = <strong>${a3}°</strong>。`,
+            ...makeNumericOptions(a3, [-20, -15, -10, -5, 5, 10, 15, 20], '°')
+          };
+        }
+        if (kind === 2) {
+          // 四邊形未知角
+          const a1 = randInt(60, 120), a2 = randInt(60, 120), a3 = randInt(60, 110);
+          const a4 = 360 - a1 - a2 - a3;
+          return {
+            unit: 'polygon', level: 'medium', type: '選擇題',
+            text: `一個四邊形的其中三個內角分別是 ${a1}°、${a2}°、${a3}°，第四個內角是多少度？`,
+            svg: SVG.regularPolygon(4, '四邊形'),
+            hint: '四邊形可以切成 2 個三角形，內角和為 360°。',
+            explanation: `360° − (${a1}° + ${a2}° + ${a3}°) = 360° − ${a1 + a2 + a3}° = <strong>${a4}°</strong>。`,
+            ...makeNumericOptions(a4, [-20, -15, -10, 10, 15, 20], '°')
+          };
+        }
+        if (kind === 3) {
+          // 等腰三角形求底角
+          const top = randInt(2, 13) * 10; // 20 ~ 130 偶數
+          const base = (180 - top) / 2;
+          return {
+            unit: 'polygon', level: 'medium', type: '選擇題',
+            text: `一個等腰三角形的頂角是 ${top}°，請問它的每一個底角是多少度？`,
+            svg: SVG.triangleAngles('?', '?', `${top}°`),
+            hint: '等腰三角形的兩個底角一樣大：先用 180° 減頂角，再除以 2。',
+            explanation: `(180° − ${top}°) ÷ 2 = ${180 - top}° ÷ 2 = <strong>${base}°</strong>。`,
+            ...makeNumericOptions(base, [-15, -10, -5, 5, 10, 15, 20], '°')
+          };
+        }
+        if (kind === 4) {
+          // 正 n 邊形周長求邊長
+          const n = randInt(5, 12);
+          const side = randInt(4, 15);
+          const peri = n * side;
+          return {
+            unit: 'polygon', level: 'medium', type: '選擇題',
+            text: `一個「正${POLYGON_NAMES[n]}邊形」的周長是 ${peri} 公分，每條邊長多少公分？`,
+            svg: SVG.regularPolygon(n, `正${POLYGON_NAMES[n]}邊形`),
+            hint: `正${POLYGON_NAMES[n]}邊形有 ${n} 條一樣長的邊。`,
+            explanation: `${peri} ÷ ${n} = <strong>${side} 公分</strong>。`,
+            ...makeNumericOptions(side, [-3, -2, -1, 1, 2, 3, 4], ' 公分')
+          };
+        }
+        // 扇形圓心角
+        const f = pick(CIRCLE_FRACTIONS);
+        return {
+          unit: 'polygon', level: 'medium', type: '選擇題',
+          text: `一個「${f.num}/${f.den} 圓」的扇形，圓心角是多少度？`,
+          svg: SVG.sector(f.deg, `${f.num}/${f.den} 圓`),
+          hint: `整個圓是 360°，用 360° × ${f.num}/${f.den}。`,
+          explanation: `360° ÷ ${f.den} × ${f.num} = <strong>${f.deg}°</strong>。`,
+          ...makeNumericOptions(f.deg, [-45, -30, -15, 15, 30, 45], '°')
+        };
+      }
+
+      // hard (進階挑戰)
+      const kind = randInt(1, 5);
+      if (kind === 1) {
+        // n 邊形內角和 (n = 5~12)
+        const n = randInt(5, 12);
+        const sum = (n - 2) * 180;
+        return {
+          unit: 'polygon', level: 'hard', type: '進階推理',
+          text: `一個「${POLYGON_NAMES[n]}邊形（${n} 邊形）」的所有內角加起來，總和是多少度？`,
+          svg: SVG.regularPolygon(n, `${n} 邊形`),
+          hint: '多邊形內角和公式：(n − 2) × 180°。',
+          explanation: `(${n} − 2) × 180° = ${n - 2} × 180° = <strong>${sum}°</strong>。`,
+          ...makeNumericOptions(sum, [-360, -180, -90, 90, 180, 360], '°')
+        };
+      }
+      if (kind === 2) {
+        // 正 n 邊形單一內角 / 外角
+        const n = pick([5, 6, 8, 9, 10, 12]);
+        const ext = 360 / n;
+        const inner = 180 - ext;
+        const askInner = Math.random() < 0.65;
+        return {
+          unit: 'polygon', level: 'hard', type: '進階推理',
+          text: `一個「正${POLYGON_NAMES[n]}邊形」的每一個${askInner ? '內角' : '外角'}是多少度？`,
+          svg: SVG.regularPolygon(n, `正${POLYGON_NAMES[n]}邊形`),
+          hint: askInner ? '先算外角 360° ÷ n，再用 180° 減外角；或用 (n−2)×180° ÷ n。' : '正多邊形所有外角加起來都是 360°。',
+          explanation: askInner
+            ? `(${n} − 2) × 180° ÷ ${n} = ${(n - 2) * 180}° ÷ ${n} = <strong>${inner}°</strong>。`
+            : `360° ÷ ${n} = <strong>${ext}°</strong>。`,
+          ...makeNumericOptions(askInner ? inner : ext, [-24, -18, -12, -6, 6, 12, 18, 24], '°')
+        };
+      }
+      if (kind === 3) {
+        // 三角形三邊長不等式逆向推理
+        const a = randInt(4, 12);
+        const b = randInt(a + 1, a + 8);
+        const maxImpossible = a + b;
+        const valid1 = randInt(b - a + 1, a + b - 2);
+        const valid2 = Math.min(a + b - 1, valid1 + 1);
+        const valid3 = Math.max(b - a + 1, valid1 - 1);
+        return {
+          unit: 'polygon', level: 'hard', type: '進階推理',
+          text: `三角形的兩條邊長分別是 ${a} 公分和 ${b} 公分，第三條邊「不可能」是哪個長度？`,
+          svg: SVG.triangleSides(`${a} cm`, `${b} cm`, '?'),
+          hint: `兩邊長之和 ${a} + ${b} = ${maxImpossible}，第三邊必須「小於」${maxImpossible}。`,
+          explanation: `三角形任意兩邊和必須<strong>大於</strong>第三邊，${a} + ${b} = ${maxImpossible}，因此不能等於或大於 <strong>${maxImpossible} 公分</strong>。`,
+          ...makeStringOptions(`${maxImpossible} 公分`, [`${valid1} 公分`, `${valid2} 公分`, `${valid3} 公分`, `${b} 公分`])
+        };
+      }
+      if (kind === 4) {
+        // 五邊形缺角
+        const a1 = randInt(90, 125), a2 = randInt(90, 125), a3 = randInt(90, 125), a4 = randInt(90, 120);
+        const a5 = 540 - a1 - a2 - a3 - a4;
+        if (a5 > 40 && a5 < 170) {
+          return {
+            unit: 'polygon', level: 'hard', type: '進階推理',
+            text: `一個五邊形的四個內角分別是 ${a1}°、${a2}°、${a3}°、${a4}°，第五個內角是多少度？`,
+            svg: SVG.regularPolygon(5, '五邊形'),
+            hint: '五邊形內角和 = (5 − 2) × 180° = 540°。',
+            explanation: `540° − (${a1}° + ${a2}° + ${a3}° + ${a4}°) = 540° − ${a1 + a2 + a3 + a4}° = <strong>${a5}°</strong>。`,
+            ...makeNumericOptions(a5, [-20, -15, -10, 10, 15, 20], '°')
+          };
+        }
+      }
+      // 扇形比例逆向
+      const f = pick(CIRCLE_FRACTIONS);
+      const fracStr = formatFraction(f.num, f.den);
+      const pool = ['1/2', '1/3', '1/4', '1/5', '1/6', '1/8', '2/3', '3/4', '3/5', '5/6', '3/8', '5/8', '5/12', '7/12'];
+      return {
+        unit: 'polygon', level: 'hard', type: '進階推理',
+        text: `一個扇形的圓心角是 ${f.deg}°，請問它佔整個圓的「幾分之幾」？`,
+        svg: SVG.sector(f.deg, `${f.deg}°`),
+        hint: `用 ${f.deg} ÷ 360 並約成最簡分數。`,
+        explanation: `${f.deg}° ÷ 360° 約分成最簡分數為 <strong>${fracStr} 圓</strong>。`,
+        ...makeStringOptions(`${fracStr} 圓`, pool.map(s => `${s} 圓`))
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 單元 2：線對稱圖形 — 無限隨機產生器
+    // -------------------------------------------------------------------------
+    function genSymmetryQuestion(level) {
+      if (level === 'medium') {
+        const kind = randInt(1, 3);
+        if (kind === 1) {
+          const n = randInt(3, 10);
+          return {
+            unit: 'symmetry', level: 'medium', type: '選擇題',
+            text: `請問「正${POLYGON_NAMES[n]}邊形」總共有幾條對稱軸？（先預測，再看提示！）`,
+            svg: regularPolygonSymmetrySvg(n, false),
+            svgReveal: regularPolygonSymmetrySvg(n, true),
+            hint: `觀察頂點與對邊中點的連線，正 n 邊形就有 n 條對稱軸。`,
+            explanation: `正${POLYGON_NAMES[n]}邊形共有 <strong>${n} 條</strong>對稱軸。`,
+            ...makeNumericOptions(n, [-3, -2, -1, 1, 2, 3, 4], ' 條')
+          };
+        }
+        if (kind === 2) {
+          const d = randInt(3, 18);
+          const total = d * 2;
+          return {
+            unit: 'symmetry', level: 'medium', type: '選擇題',
+            text: `在線對稱圖形中，點 A 與點 B 是對稱點。如果點 A 到對稱軸的距離是 ${d} 公分，線段 AB 的長度是多少公分？`,
+            svg: SVG.symmetryShape('isoTriangle', false),
+            svgReveal: SVG.symmetryShape('isoTriangle', true),
+            hint: '對稱軸會「垂直平分」兩個對稱點的連線。',
+            explanation: `對稱軸兩側距離相等，因此 AB = ${d} × 2 = <strong>${total} 公分</strong>。`,
+            ...makeNumericOptions(total, [-6, -4, -2, 2, 4, 6], ' 公分')
+          };
+        }
+        const shapes = [
+          { id: 'square', name: '正方形', count: 4 },
+          { id: 'rect', name: '長方形（非正方形）', count: 2 },
+          { id: 'rhombus', name: '菱形（非正方形）', count: 2 },
+          { id: 'isoTriangle', name: '等腰三角形（非正三角形）', count: 1 },
+          { id: 'eqTriangle', name: '正三角形', count: 3 }
+        ];
+        const s = pick(shapes);
+        return {
+          unit: 'symmetry', level: 'medium', type: '選擇題',
+          text: `請問「${s.name}」總共有幾條對稱軸？`,
+          svg: SVG.symmetryShape(s.id, false),
+          svgReveal: SVG.symmetryShape(s.id, true),
+          hint: '試著在腦中水平、鉛直與沿對角線對摺看看。',
+          explanation: `${s.name}共有 <strong>${s.count} 條</strong>對稱軸。`,
+          ...makeNumericOptions(s.count, [-2, -1, 1, 2, 3], ' 條', true)
+        };
+      }
+
+      // hard (進階挑戰)
+      const kind = randInt(1, 3);
+      if (kind === 1) {
+        const n = randInt(5, 12);
+        return {
+          unit: 'symmetry', level: 'hard', type: '進階推理',
+          text: `某一個正多邊形恰好有 ${n} 條對稱軸，請問它是哪一種圖形？`,
+          svg: regularPolygonSymmetrySvg(n, false),
+          svgReveal: regularPolygonSymmetrySvg(n, true),
+          hint: '正多邊形的對稱軸數量與它的邊數相同。',
+          explanation: `正 n 邊形有 n 條對稱軸，因此有 ${n} 條對稱軸的是<strong>正${POLYGON_NAMES[n]}邊形</strong>。`,
+          ...makeStringOptions(`正${POLYGON_NAMES[n]}邊形`, [5, 6, 7, 8, 9, 10, 11, 12].map(k => `正${POLYGON_NAMES[k]}邊形`))
+        };
+      }
+      if (kind === 2) {
+        const half = (randInt(4, 25) * 5) / 10; // 2.0 ~ 12.5
+        const whole = half * 2;
+        return {
+          unit: 'symmetry', level: 'hard', type: '進階推理',
+          text: `點 P 與點 Q 為線對稱圖形的對稱點，線段 PQ 長 ${whole} 公分，請問點 P 到對稱軸的垂直距離是多少公分？`,
+          svg: SVG.symmetryShape('rect', false),
+          svgReveal: SVG.symmetryShape('rect', true),
+          hint: '對稱軸垂直平分對稱點連線，所以距離是 PQ 的一半。',
+          explanation: `${whole} ÷ 2 = <strong>${half} 公分</strong>。`,
+          ...makeNumericOptions(half, [-2, -1.5, -1, 1, 1.5, 2], ' 公分')
+        };
+      }
+      const sideA = randInt(5, 15);
+      const sideB = randInt(4, 12);
+      const peri = 2 * (sideA + sideB);
+      return {
+        unit: 'symmetry', level: 'hard', type: '進階推理',
+        text: `一個線對稱圖形對摺後的「左半邊」邊長依序為 ${sideA} cm、${sideB} cm（均不含對稱軸），攤開後整個圖形的周長是多少公分？`,
+        svg: SVG.symmetryShape('isoTriangle', false),
+        svgReveal: SVG.symmetryShape('isoTriangle', true),
+        hint: '對稱軸兩側的邊長完全相等，周長是左半邊外圍的 2 倍。',
+        explanation: `(${sideA} + ${sideB}) × 2 = ${sideA + sideB} × 2 = <strong>${peri} 公分</strong>。`,
+        ...makeNumericOptions(peri, [-8, -6, -4, 4, 6, 8], ' 公分')
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 單元 3：柱體、錐體與球 — 無限隨機產生器
+    // -------------------------------------------------------------------------
+    function genSolidQuestion(level) {
+      if (level === 'medium') {
+        const isPrism = Math.random() < 0.5;
+        const n = randInt(3, 10);
+        const name = `${POLYGON_NAMES[n]}角${isPrism ? '柱' : '錐'}`;
+        const prop = pick(['faces', 'edges', 'vertices']);
+        let ans, unit, label, formula;
+        if (isPrism) {
+          if (prop === 'faces') { ans = n + 2; unit = ' 個面'; label = '面'; formula = `n + 2 = ${n} + 2`; }
+          else if (prop === 'edges') { ans = 3 * n; unit = ' 條邊'; label = '邊'; formula = `3n = 3 × ${n}`; }
+          else { ans = 2 * n; unit = ' 個頂點'; label = '頂點'; formula = `2n = 2 × ${n}`; }
+        } else {
+          if (prop === 'faces') { ans = n + 1; unit = ' 個面'; label = '面'; formula = `n + 1 = ${n} + 1`; }
+          else if (prop === 'edges') { ans = 2 * n; unit = ' 條邊'; label = '邊'; formula = `2n = 2 × ${n}`; }
+          else { ans = n + 1; unit = ' 個頂點'; label = '頂點'; formula = `n + 1 = ${n} + 1`; }
+        }
+        return {
+          unit: 'solid', level: 'medium', type: '選擇題',
+          text: `請問一個「${name}」總共有幾個${label === '邊' ? '邊（幾條邊）' : label}？`,
+          svg: SVG.solidShape(isPrism ? 'cube' : 'squarePyramid'),
+          hint: isPrism
+            ? `n 角柱公式：面 = n+2、邊 = 3n、頂點 = 2n。`
+            : `n 角錐公式：面 = n+1、邊 = 2n、頂點 = n+1。`,
+          explanation: `${name}的${label}數公式為 ${formula} = <strong>${ans}${unit}</strong>。`,
+          ...makeNumericOptions(ans, [-4, -3, -2, -1, 1, 2, 3, 4], unit)
+        };
+      }
+
+      // hard (進階逆向推理)
+      const kind = randInt(1, 3);
+      if (kind === 1) {
+        // 已知角柱邊數/頂點數/面數求幾角柱
+        const n = randInt(4, 10);
+        const givenType = pick(['edges', 'vertices', 'faces']);
+        const val = givenType === 'edges' ? 3 * n : givenType === 'vertices' ? 2 * n : n + 2;
+        const label = givenType === 'edges' ? `${val} 條邊` : givenType === 'vertices' ? `${val} 個頂點` : `${val} 個面`;
+        const formulaText = givenType === 'edges' ? `${val} ÷ 3 = ${n}` : givenType === 'vertices' ? `${val} ÷ 2 = ${n}` : `${val} − 2 = ${n}`;
+        return {
+          unit: 'solid', level: 'hard', type: '進階推理',
+          text: `某一個「角柱」總共有 ${label}，請問它是幾角柱？`,
+          svg: SVG.solidShape('cube'),
+          hint: givenType === 'edges' ? 'n 角柱的邊數 = 3n。' : givenType === 'vertices' ? 'n 角柱的頂點數 = 2n。' : 'n 角柱的面數 = n + 2。',
+          explanation: `由公式計算：${formulaText}，因此它是<strong>${POLYGON_NAMES[n]}角柱</strong>。`,
+          ...makeStringOptions(`${POLYGON_NAMES[n]}角柱`, [3, 4, 5, 6, 7, 8, 9, 10].map(k => `${POLYGON_NAMES[k]}角柱`))
+        };
+      }
+      if (kind === 2) {
+        // 已知角錐頂點數求邊數，或已知邊數求面數
+        const n = randInt(3, 10);
+        const askEdges = Math.random() < 0.5;
+        if (askEdges) {
+          return {
+            unit: 'solid', level: 'hard', type: '進階推理',
+            text: `一個「角錐」共有 ${n + 1} 個頂點，請問它總共有幾條邊？`,
+            svg: SVG.solidShape('squarePyramid'),
+            hint: `先由頂點數 = n + 1 算出底面是 ${n} 邊形，再用邊數 = 2n。`,
+            explanation: `n = (${n + 1} − 1) = ${n}（${POLYGON_NAMES[n]}角錐），邊數 = 2 × ${n} = <strong>${2 * n} 條邊</strong>。`,
+            ...makeNumericOptions(2 * n, [-4, -2, 2, 4, 6], ' 條邊')
+          };
+        }
+        return {
+          unit: 'solid', level: 'hard', type: '進階推理',
+          text: `一個「角錐」共有 ${2 * n} 條邊，請問它總共有幾個面？`,
+          svg: SVG.solidShape('squarePyramid'),
+          hint: '先由邊數 = 2n 算出 n，再用面數 = n + 1。',
+          explanation: `n = ${2 * n} ÷ 2 = ${n}（${POLYGON_NAMES[n]}角錐），面數 = ${n} + 1 = <strong>${n + 1} 個面</strong>。`,
+          ...makeNumericOptions(n + 1, [-3, -2, -1, 1, 2, 3], ' 個面')
+        };
+      }
+      // 角柱頂點+面反推 n
+      const n = randInt(3, 10);
+      const sumVM = 3 * n + 2;
+      return {
+        unit: 'solid', level: 'hard', type: '進階推理',
+        text: `一個角柱的「頂點數」和「面數」相加等於 ${sumVM}，請問它是幾角柱？`,
+        svg: SVG.solidShape('cube'),
+        hint: '頂點數 (2n) + 面數 (n + 2) = 3n + 2。',
+        explanation: `3n + 2 = ${sumVM} → 3n = ${sumVM - 2} → n = <strong>${n}（${POLYGON_NAMES[n]}角柱）</strong>。`,
+        ...makeStringOptions(`${POLYGON_NAMES[n]}角柱`, [3, 4, 5, 6, 7, 8, 9, 10].map(k => `${POLYGON_NAMES[k]}角柱`))
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 單元 4：圓與扇形進階 — 無限隨機產生器
+    // -------------------------------------------------------------------------
+    function genCircleQuestion(level) {
+      if (level === 'medium') {
+        const kind = randInt(1, 4);
+        if (kind === 1) {
+          // 時鐘指針角度
+          const start = randInt(1, 12);
+          const steps = randInt(1, 10);
+          const end = ((start + steps - 1) % 12) + 1;
+          const deg = steps * 30;
+          return {
+            unit: 'circle', level: 'medium', type: '選擇題',
+            text: `時鐘指針從「${start}」順時針走到「${end}」，總共轉動了多少度？`,
+            svg: SVG.sector(deg, `${deg}°`, '#DCEEF7', '#3B6E8C'),
+            hint: '時鐘一圈 12 大格是 360°，每 1 大格是 30°。',
+            explanation: `共走了 ${steps} 大格，${steps} × 30° = <strong>${deg}°</strong>。`,
+            ...makeNumericOptions(deg, [-60, -30, 30, 60], '°')
+          };
+        }
+        if (kind === 2) {
+          // 剩餘扇形圓心角
+          const a = pick([45, 60, 72, 90, 108, 120, 135, 144, 150, 180, 210, 225, 240, 270]);
+          const rem = 360 - a;
+          return {
+            unit: 'circle', level: 'medium', type: '選擇題',
+            text: `將一個圓分成兩個扇形，其中一個圓心角是 ${a}°，另一個扇形的圓心角是多少度？`,
+            svg: SVG.sector(rem, '?', '#FCEEEF', '#C84B55'),
+            hint: '整個圓的周角是 360°。',
+            explanation: `360° − ${a}° = <strong>${rem}°</strong>。`,
+            ...makeNumericOptions(rem, [-30, -20, -15, 15, 20, 30], '°')
+          };
+        }
+        if (kind === 3) {
+          // 直徑求圓規張開距離（半徑）
+          const r = randInt(3, 18);
+          const d = r * 2;
+          return {
+            unit: 'circle', level: 'medium', type: '選擇題',
+            text: `想要畫出一個直徑是 ${d} 公分的圓，圓規兩腳應該張開幾公分？`,
+            svg: SVG.circleRadius('?'),
+            hint: '圓規兩腳張開的距離等於「半徑」。',
+            explanation: `${d} ÷ 2 = <strong>${r} 公分</strong>。`,
+            ...makeNumericOptions(r, [-4, -2, 2, 4, 6], ' 公分')
+          };
+        }
+        // 分數扇形圓心角
+        const f = pick(CIRCLE_FRACTIONS);
+        return {
+          unit: 'circle', level: 'medium', type: '選擇題',
+          text: `一個「${f.num}/${f.den} 圓」的扇形，圓心角是多少度？`,
+          svg: SVG.sector(f.deg, `${f.num}/${f.den} 圓`),
+          hint: `360° ÷ ${f.den} × ${f.num}。`,
+          explanation: `360° × ${f.num}/${f.den} = <strong>${f.deg}°</strong>。`,
+          ...makeNumericOptions(f.deg, [-45, -30, -15, 15, 30, 45], '°')
+        };
+      }
+
+      // hard (進階挑戰)
+      const kind = randInt(1, 3);
+      if (kind === 1) {
+        // 兩個扇形相加 / 剩餘第三個扇形
+        const f1 = pick(CIRCLE_FRACTIONS.filter(x => x.deg <= 150));
+        const f2 = pick(CIRCLE_FRACTIONS.filter(x => x.deg <= 150 && x.deg !== f1.deg));
+        const rem = 360 - f1.deg - f2.deg;
+        return {
+          unit: 'circle', level: 'hard', type: '進階推理',
+          text: `把一個圓分成 3 個扇形，其中兩個分別是「${f1.num}/${f1.den} 圓」和「${f2.num}/${f2.den} 圓」，請問第三個扇形的圓心角是多少度？`,
+          svg: SVG.sector(rem, '?', '#F1F2FB', '#4B56A6'),
+          hint: `先分別求出 ${f1.num}/${f1.den} 圓 (${f1.deg}°) 與 ${f2.num}/${f2.den} 圓 (${f2.deg}°)。`,
+          explanation: `360° − ${f1.deg}° − ${f2.deg}° = <strong>${rem}°</strong>。`,
+          ...makeNumericOptions(rem, [-30, -18, -12, 12, 18, 30], '°')
+        };
+      }
+      if (kind === 2) {
+        // 並排多個小圓求大圓直徑
+        const count = randInt(2, 5);
+        const r = randInt(3, 10);
+        const bigD = count * r * 2;
+        return {
+          unit: 'circle', level: 'hard', type: '進階推理',
+          text: `一個大圓內剛好並排放入 ${count} 個一樣大的小圓，每個小圓的半徑是 ${r} 公分，大圓的直徑是多少公分？`,
+          svg: SVG.circleRadius(`${bigD / 2} cm`),
+          hint: `每個小圓直徑是 ${r * 2} 公分，共有 ${count} 個並排。`,
+          explanation: `(${r} × 2) × ${count} = ${r * 2} × ${count} = <strong>${bigD} 公分</strong>。`,
+          ...makeNumericOptions(bigD, [-12, -8, -4, 4, 8, 12], ' 公分')
+        };
+      }
+      // 扇形圓心角除以 k 等份
+      const f = pick(CIRCLE_FRACTIONS.filter(x => x.deg >= 120));
+      const parts = pick([2, 3, 4, 5].filter(k => f.deg % k === 0));
+      const ans = f.deg / parts;
+      return {
+        unit: 'circle', level: 'hard', type: '進階推理',
+        text: `將一個「${f.num}/${f.den} 圓」的扇形平分成 ${parts} 等份，請問每一小份的圓心角是多少度？`,
+        svg: SVG.sector(ans, '?', '#FCEEEF', '#C84B55'),
+        hint: `先算原本的圓心角 (${f.deg}°)，再除以 ${parts}。`,
+        explanation: `${f.deg}° ÷ ${parts} = <strong>${ans}°</strong>。`,
+        ...makeNumericOptions(ans, [-20, -15, -10, 10, 15, 20], '°')
+      };
+    }
+
+    function buildPool(unitId, level) {
+      if (unitId === 'mixed') {
+        const units = ['polygon', 'symmetry', 'solid', 'circle'];
+        if (level === 'easy') {
+          return shuffle(units.flatMap(u => buildPool(u, 'easy')));
+        }
+        return shuffle(Array.from({ length: 12 }, (_, i) => buildSingleDynamic(units[i % 4], level)));
+      }
+
+      // 基礎探索 (easy) 維持精選核心觀念固定題庫
+      if (level === 'easy') {
+        if (unitId === 'polygon') {
+          return [
+            { unit: 'polygon', level: 'easy', type: '是非題', text: '「正多邊形」是指每條邊一樣長，而且每個角一樣大的多邊形。', svg: SVG.regularPolygon(5, '正五邊形'), hint: '例如正三角形、正方形都是正多邊形。', options: ['⭕ 正確', '❌ 錯誤'], answerIndex: 0, explanation: '正確！正多邊形必須同時符合「每邊等長」與「每角等大」。' },
+            { unit: 'polygon', level: 'easy', type: '選擇題', text: '一個「4 分之 1 圓」的扇形，圓心角是多少度？', svg: SVG.sector(90, '1/4 圓'), hint: '把 360° 平分成 4 份。', options: ['60°', '90°', '120°', '180°'], answerIndex: 1, explanation: '360° ÷ 4 = <strong>90°</strong>（直角）。' },
+            { unit: 'polygon', level: 'easy', type: '選擇題', text: '一個「2 分之 1 圓（半圓）」的扇形，圓心角是多少度？', svg: SVG.sector(180, '1/2 圓'), hint: '一圈 360° 的一半。', options: ['90°', '120°', '180°', '270°'], answerIndex: 2, explanation: '360° ÷ 2 = <strong>180°</strong>。' },
+            { unit: 'polygon', level: 'easy', type: '選擇題', text: '任意三角形的三個內角加起來一定是幾度？', svg: SVG.triangleAngles('?', '?', '?'), hint: '這是最核心的幾何定理之一。', options: ['90°', '180°', '270°', '360°'], answerIndex: 1, explanation: '三角形內角和固定為 <strong>180°</strong>。' },
+            { unit: 'polygon', level: 'easy', type: '選擇題', text: '一個「3 分之 1 圓」的扇形，圓心角是多少度？', svg: SVG.sector(120, '1/3 圓'), hint: '用 360° 除以 3。', options: ['60°', '90°', '120°', '150°'], answerIndex: 2, explanation: '360° ÷ 3 = <strong>120°</strong>。' }
+          ];
+        }
+        if (unitId === 'symmetry') {
+          return [
+            { unit: 'symmetry', level: 'easy', type: '選擇題', text: '下面哪一個圖形「是」線對稱圖形？', svg: SVG.symmetryShape('square', false), svgReveal: SVG.symmetryShape('square', true), hint: '對摺後左右兩邊能完全重合。', options: ['一般平行四邊形', '正方形', '任意不等腰三角形', '字母 F'], answerIndex: 1, explanation: '正方形有 4 條對稱軸，是線對稱圖形。' },
+            { unit: 'symmetry', level: 'easy', type: '選擇題', text: '「等腰三角形」（非正三角形）有幾條對稱軸？', svg: SVG.symmetryShape('isoTriangle', false), svgReveal: SVG.symmetryShape('isoTriangle', true), hint: '從頂點往下對摺看看！', options: ['0 條', '1 條', '2 條', '3 條'], answerIndex: 1, explanation: '一般等腰三角形只有 <strong>1 條</strong>對稱軸。' },
+            { unit: 'symmetry', level: 'easy', type: '是非題', text: '線對稱圖形沿對稱軸對摺後，兩邊會完全重合。', svg: SVG.symmetryShape('eqTriangle', false), svgReveal: SVG.symmetryShape('eqTriangle', true), hint: '這是線對稱的定義。', options: ['⭕ 正確', '❌ 錯誤'], answerIndex: 0, explanation: '正確！重合的點稱為對稱點，重合的邊稱為對稱邊。' },
+            { unit: 'symmetry', level: 'easy', type: '選擇題', text: '「圓形」總共有幾條對稱軸？', svg: SVG.symmetryShape('circle', false), svgReveal: SVG.symmetryShape('circle', true), hint: '每一條直徑都是對稱軸。', options: ['2 條', '4 條', '8 條', '無限多條'], answerIndex: 3, explanation: '圓形有<strong>無限多條</strong>對稱軸。' },
+            { unit: 'symmetry', level: 'easy', type: '選擇題', text: '對摺後完全重合的兩個邊稱為什麼？', svg: SVG.symmetryShape('rect', false), svgReveal: SVG.symmetryShape('rect', true), hint: '和對稱點、對稱角類似的名稱。', options: ['平行邊', '垂直邊', '對稱邊', '鄰邊'], answerIndex: 2, explanation: '重合的邊稱為<strong>對稱邊</strong>，且長度相等。' }
+          ];
+        }
+        if (unitId === 'solid') {
+          return [
+            { unit: 'solid', level: 'easy', type: '選擇題', text: '「角柱」的側面都是什麼形狀？', svg: SVG.solidShape('cube'), hint: '觀察長方體四周的面。', options: ['三角形', '長方形（或正方形）', '圓形', '梯形'], answerIndex: 1, explanation: '所有角柱的側面都是<strong>長方形</strong>。' },
+            { unit: 'solid', level: 'easy', type: '選擇題', text: '「角錐」的側面都是什麼形狀？', svg: SVG.solidShape('squarePyramid'), hint: '觀察金字塔的側面。', options: ['長方形', '正方形', '三角形', '圓形'], answerIndex: 2, explanation: '所有角錐的側面都是<strong>三角形</strong>。' },
+            { unit: 'solid', level: 'easy', type: '是非題', text: '「球體」無論從哪個方向切開，切面都是圓形。', svg: SVG.solidShape('sphere'), hint: '想像切開一顆柳丁。', options: ['⭕ 正確', '❌ 錯誤'], answerIndex: 0, explanation: '正確！球體任意切面都是圓形。' },
+            { unit: 'solid', level: 'easy', type: '選擇題', text: '「圓柱」有幾個圓形底面？', svg: SVG.solidShape('cylinder'), hint: '數一數罐頭上下兩端。', options: ['1 個', '2 個', '3 個', '4 個'], answerIndex: 1, explanation: '圓柱有上下 <strong>2 個</strong>全等圓形底面。' },
+            { unit: 'solid', level: 'easy', type: '選擇題', text: '「圓錐」總共有幾個底面？', svg: SVG.solidShape('cone'), hint: '想想甜筒底部。', options: ['0 個', '1 個', '2 個', '3 個'], answerIndex: 1, explanation: '圓錐只有 <strong>1 個</strong>圓形底面。' }
+          ];
+        }
+        const r = randInt(3, 10);
+        return [
+          { unit: 'circle', level: 'easy', type: '選擇題', text: `一個圓的半徑是 ${r} 公分，直徑是多少公分？`, svg: SVG.circleRadius(`${r} cm`), hint: '直徑 = 半徑 × 2。', explanation: `${r} × 2 = <strong>${r * 2} 公分</strong>。`, ...makeNumericOptions(r * 2, [-4, -2, 2, 4], ' 公分') },
+          { unit: 'circle', level: 'easy', type: '選擇題', text: '從圓心畫到圓周上的線段稱為什麼？', svg: SVG.circleRadius('r'), hint: '直徑的一半。', options: ['直徑', '半徑', '圓周', '圓弧'], answerIndex: 1, explanation: '稱為<strong>半徑</strong>。' },
+          { unit: 'circle', level: 'easy', type: '是非題', text: '同一個圓裡，所有的直徑都一樣長。', svg: SVG.symmetryShape('circle', false), svgReveal: SVG.symmetryShape('circle', true), hint: '每條直徑都是半徑的 2 倍。', options: ['⭕ 正確', '❌ 錯誤'], answerIndex: 0, explanation: '正確！同一個圓中直徑都相等。' },
+          { unit: 'circle', level: 'easy', type: '選擇題', text: '用圓規畫圓時，兩腳張開的距離等於圓的什麼？', svg: SVG.circleRadius('?'), hint: '針尖固定在圓心，筆尖繞一圈。', options: ['直徑', '半徑', '圓周長', '面積'], answerIndex: 1, explanation: '兩腳張開距離就是<strong>半徑</strong>。' },
+          { unit: 'circle', level: 'easy', type: '選擇題', text: '一個「半圓」的圓心角是多少度？', svg: SVG.sector(180, '1/2 圓'), hint: '360° 的一半。', options: ['90°', '120°', '180°', '270°'], answerIndex: 2, explanation: '360° ÷ 2 = <strong>180°</strong>。' }
+        ];
+      }
+
+      // 標準精熟 (medium) / 進階挑戰 (hard)：無限隨機動態產生相似題
+      return Array.from({ length: 10 }, () => buildSingleDynamic(unitId, level));
+    }
+
+    function buildSingleDynamic(unitId, level) {
+      if (unitId === 'polygon') return genPolygonQuestion(level);
+      if (unitId === 'symmetry') return genSymmetryQuestion(level);
+      if (unitId === 'solid') return genSolidQuestion(level);
+      return genCircleQuestion(level);
+    }
+
+    function generateQuestions(unitId, difficulty, count = 10) {
+      if (difficulty === 'adaptive') {
+        const easy = shuffle(buildPool(unitId, 'easy')).slice(0, 3);
+        const med = Array.from({ length: 4 }, () => {
+          const u = unitId === 'mixed' ? pick(['polygon', 'symmetry', 'solid', 'circle']) : unitId;
+          return buildSingleDynamic(u, 'medium');
+        });
+        const hard = Array.from({ length: 3 }, () => {
+          const u = unitId === 'mixed' ? pick(['polygon', 'symmetry', 'solid', 'circle']) : unitId;
+          return buildSingleDynamic(u, 'hard');
+        });
+        return [...easy, ...med, ...hard].slice(0, count);
+      }
+
+      if (difficulty === 'easy') {
+        let list = shuffle(buildPool(unitId, 'easy'));
+        while (list.length < count) {
+          const u = unitId === 'mixed' ? pick(['polygon', 'symmetry', 'solid', 'circle']) : unitId;
+          list.push(buildSingleDynamic(u, 'medium'));
+        }
+        return list.slice(0, count);
+      }
+
+      // medium / hard：每次測驗都即時產生 10 道全新、不重複參數的隨機相似題
+      const generated = [];
+      const seenTexts = new Set();
+      let guard = 0;
+      while (generated.length < count && guard < count * 8) {
+        guard++;
+        const u = unitId === 'mixed' ? pick(['polygon', 'symmetry', 'solid', 'circle']) : unitId;
+        const q = buildSingleDynamic(u, difficulty);
+        if (!seenTexts.has(q.text)) {
+          seenTexts.add(q.text);
+          generated.push(q);
+        }
+      }
+      return generated;
+    }
+
+    // =========================================================================
+    // 1. Web Audio API 音效引擎
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.08) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.14, 'triangle', 0, 0.09);     // C5
+      playTone(659.25, 0.14, 'triangle', 0.09, 0.09);  // E5
+      playTone(783.99, 0.24, 'triangle', 0.18, 0.1);   // G5
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.16, 'sine', 0, 0.08);
+      playTone(220, 0.24, 'sine', 0.12, 0.08);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteIcon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('muteLabel').textContent = isMuted ? '音效關' : '音效開';
+    }
+
+    // =========================================================================
+    // 2. SVG 幾何圖形產生器（支援隱藏輔助線與動態顯示）
+    // =========================================================================
+    const SVG = {
+      regularPolygon(sides = 5, label = '') {
+        const cx = 120, cy = 80, r = 56;
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const ang = (i * 2 * Math.PI) / sides - Math.PI / 2;
+          pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+        }
+        return `<svg viewBox="0 0 240 160" width="240" height="160">
+          <polygon points="${pts.join(' ')}" fill="#DCEEF7" stroke="#3B6E8C" stroke-width="2.5" stroke-linejoin="round"/>
+          ${label ? `<text x="120" y="85" text-anchor="middle" font-size="14" font-weight="800" fill="#2D2A26">${label}</text>` : ''}
+        </svg>`;
+      },
+
+      triangleAngles(a, b, c) {
+        return `<svg viewBox="0 0 240 160" width="240" height="160">
+          <polygon points="120,24 44,134 196,134" fill="#EFF8F4" stroke="#2F7D63" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="120" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4E3D">${c}</text>
+          <text x="72" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4E3D">${a}</text>
+          <text x="168" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4E3D">${b}</text>
+        </svg>`;
+      },
+
+      triangleSides(s1, s2, s3) {
+        return `<svg viewBox="0 0 240 160" width="240" height="160">
+          <polygon points="120,28 48,132 192,132" fill="#FFF8EA" stroke="#C47F17" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="68" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#6B4509">${s1}</text>
+          <text x="172" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#6B4509">${s2}</text>
+          <text x="120" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="#6B4509">${s3}</text>
+        </svg>`;
+      },
+
+      sector(angleDeg = 90, label = '', fill = '#FDE6B8', stroke = '#C47F17') {
+        const cx = 120, cy = 80, r = 56;
+        const rad = ((angleDeg - 90) * Math.PI) / 180;
+        const x2 = cx + r * Math.cos(rad);
+        const y2 = cy + r * Math.sin(rad);
+        const large = angleDeg > 180 ? 1 : 0;
+        const midRad = ((angleDeg / 2 - 90) * Math.PI) / 180;
+        const lx = cx + (r * 0.56) * Math.cos(midRad);
+        const ly = cy + (r * 0.56) * Math.sin(midRad) + 4;
+        return `<svg viewBox="0 0 240 160" width="240" height="160">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#F3EFE6" stroke="#CFC5B4" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <path d="M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="${cx}" cy="${cy}" r="3.5" fill="${stroke}"/>
+          ${label ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#2D2A26">${label}</text>` : ''}
+        </svg>`;
+      },
+
+      circleRadius(label = 'r') {
+        return `<svg viewBox="0 0 240 160" width="240" height="160">
+          <circle cx="120" cy="80" r="56" fill="#DCEEF7" stroke="#3B6E8C" stroke-width="2.5"/>
+          <line x1="120" y1="80" x2="176" y2="80" stroke="#C84B55" stroke-width="2.5"/>
+          <circle cx="120" cy="80" r="4" fill="#2D2A26"/>
+          <text x="148" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#C84B55">${label}</text>
+        </svg>`;
+      },
+
+      symmetryShape(shape, showAxes = false) {
+        let shapeEl = '';
+        let axesEl = '';
+        if (shape === 'square') {
+          shapeEl = `<rect x="70" y="30" width="100" height="100" rx="2" fill="#DCEEF7" stroke="#3B6E8C" stroke-width="2.5"/>`;
+          if (showAxes) {
+            axesEl = `
+              <line class="helper-line" x1="120" y1="16" x2="120" y2="144" stroke="#C84B55" stroke-width="2.2"/>
+              <line class="helper-line" x1="56" y1="80" x2="184" y2="80" stroke="#C84B55" stroke-width="2.2"/>
+              <line class="helper-line" x1="60" y1="20" x2="180" y2="140" stroke="#C84B55" stroke-width="2.2"/>
+              <line class="helper-line" x1="180" y1="20" x2="60" y2="140" stroke="#C84B55" stroke-width="2.2"/>
+            `;
+          }
+        } else if (shape === 'rect') {
+          shapeEl = `<rect x="52" y="42" width="136" height="76" rx="2" fill="#EFF8F4" stroke="#2F7D63" stroke-width="2.5"/>`;
+          if (showAxes) {
+            axesEl = `
+              <line class="helper-line" x1="120" y1="26" x2="120" y2="134" stroke="#C84B55" stroke-width="2.2"/>
+              <line class="helper-line" x1="36" y1="80" x2="204" y2="80" stroke="#C84B55" stroke-width="2.2"/>
+            `;
+          }
+        } else if (shape === 'isoTriangle') {
+          shapeEl = `<polygon points="120,24 60,132 180,132" fill="#FFF8EA" stroke="#C47F17" stroke-width="2.5" stroke-linejoin="round"/>`;
+          if (showAxes) {
+            axesEl = `<line class="helper-line" x1="120" y1="12" x2="120" y2="146" stroke="#C84B55" stroke-width="2.2"/>`;
+          }
+        } else if (shape === 'eqTriangle') {
+          shapeEl = `<polygon points="120,24 58,132 182,132" fill="#EFF8F4" stroke="#2F7D63" stroke-width="2.5" stroke-linejoin="round"/>`;
+          if (showAxes) {
+            axesEl = `
+              <line class="helper-line" x1="120" y1="14" x2="120" y2="146" stroke="#C84B55" stroke-width="2.2"/>
+              <line class="helper-line" x1="78" y1="54" x2="188" y2="138" stroke="#C84B55" stroke-width="2"/>
+              <line class="helper-line" x1="162" y1="54" x2="52" y2="138" stroke="#C84B55" stroke-width="2"/>
+            `;
+          }
+        } else if (shape === 'rhombus') {
+          shapeEl = `<polygon points="120,22 186,80 120,138 54,80" fill="#F1F2FB" stroke="#4B56A6" stroke-width="2.5" stroke-linejoin="round"/>`;
+          if (showAxes) {
+            axesEl = `
+              <line class="helper-line" x1="120" y1="12" x2="120" y2="148" stroke="#C84B55" stroke-width="2.2"/>
+              <line class="helper-line" x1="40" y1="80" x2="200" y2="80" stroke="#C84B55" stroke-width="2.2"/>
+            `;
+          }
+        } else if (shape === 'parallelogram') {
+          shapeEl = `<polygon points="78,42 192,42 162,122 48,122" fill="#FCEEEF" stroke="#C84B55" stroke-width="2.5" stroke-linejoin="round"/>`;
+        } else if (shape === 'circle') {
+          shapeEl = `<circle cx="120" cy="80" r="54" fill="#DCEEF7" stroke="#3B6E8C" stroke-width="2.5"/>`;
+          if (showAxes) {
+            axesEl = `
+              <line class="helper-line" x1="120" y1="16" x2="120" y2="144" stroke="#C84B55" stroke-width="2"/>
+              <line class="helper-line" x1="56" y1="80" x2="184" y2="80" stroke="#C84B55" stroke-width="2"/>
+              <line class="helper-line" x1="74" y1="34" x2="166" y2="126" stroke="#C84B55" stroke-width="2"/>
+              <line class="helper-line" x1="166" y1="34" x2="74" y2="126" stroke="#C84B55" stroke-width="2"/>
+            `;
+          }
+        }
+        return `<svg viewBox="0 0 240 160" width="240" height="160">${shapeEl}${axesEl}</svg>`;
+      },
+
+      solidShape(type) {
+        if (type === 'cylinder') {
+          return `<svg viewBox="0 0 240 160" width="240" height="160">
+            <path d="M74,44 L74,116 A46,16 0 0,0 166,116 L166,44 Z" fill="#DCEEF7" stroke="#3B6E8C" stroke-width="2.5"/>
+            <ellipse cx="120" cy="44" rx="46" ry="16" fill="#F2F8FC" stroke="#3B6E8C" stroke-width="2.5"/>
+            <path d="M74,116 A46,16 0 0,1 166,116" fill="none" stroke="#3B6E8C" stroke-width="1.5" stroke-dasharray="4 4"/>
+          </svg>`;
+        }
+        if (type === 'cone') {
+          return `<svg viewBox="0 0 240 160" width="240" height="160">
+            <path d="M120,24 L72,118 A48,16 0 0,0 168,118 Z" fill="#FFF8EA" stroke="#C47F17" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M72,118 A48,16 0 0,1 168,118" fill="none" stroke="#C47F17" stroke-width="1.5" stroke-dasharray="4 4"/>
+          </svg>`;
+        }
+        if (type === 'sphere') {
+          return `<svg viewBox="0 0 240 160" width="240" height="160">
+            <circle cx="120" cy="80" r="54" fill="#EFF8F4" stroke="#2F7D63" stroke-width="2.5"/>
+            <ellipse cx="120" cy="80" rx="54" ry="18" fill="none" stroke="#2F7D63" stroke-width="1.8" stroke-dasharray="4 4"/>
+            <ellipse cx="120" cy="80" rx="18" ry="54" fill="none" stroke="#2F7D63" stroke-width="1.8" stroke-dasharray="4 4"/>
+          </svg>`;
+        }
+        if (type === 'squarePyramid') {
+          return `<svg viewBox="0 0 240 160" width="240" height="160">
+            <polygon points="120,24 62,118 134,134 182,102" fill="#F1F2FB" stroke="#4B56A6" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="120" y1="24" x2="134" y2="134" stroke="#4B56A6" stroke-width="2.2"/>
+            <line x1="62" y1="118" x2="112" y2="90" stroke="#4B56A6" stroke-width="1.6" stroke-dasharray="4 4"/>
+            <line x1="182" y1="102" x2="112" y2="90" stroke="#4B56A6" stroke-width="1.6" stroke-dasharray="4 4"/>
+            <line x1="120" y1="24" x2="112" y2="90" stroke="#4B56A6" stroke-width="1.6" stroke-dasharray="4 4"/>
+          </svg>`;
+        }
+        // cube / prism
+        return `<svg viewBox="0 0 240 160" width="240" height="160">
+          <rect x="70" y="54" width="76" height="76" fill="#DCEEF7" stroke="#3B6E8C" stroke-width="2.5"/>
+          <polygon points="70,54 102,28 178,28 146,54" fill="#EFF7FC" stroke="#3B6E8C" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="146,54 178,28 178,104 146,130" fill="#CBE4F2" stroke="#3B6E8C" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="102" y1="28" x2="102" y2="104" stroke="#3B6E8C" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <line x1="102" y1="104" x2="70" y2="130" stroke="#3B6E8C" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <line x1="102" y1="104" x2="178" y2="104" stroke="#3B6E8C" stroke-width="1.5" stroke-dasharray="4 4"/>
+        </svg>`;
+      }
+    };
+
+    // =========================================================================
+    // 3. 單元定義、難度資訊與 localStorage 儲存
+    // =========================================================================
+    const UNITS = [
+      { id: 'polygon', title: '多邊形與扇形', subtitle: '內角和、三邊長關係、正多邊形、扇形圓心角', icon: '🔷', accent: 'bg-[#3B6E8C]' },
+      { id: 'symmetry', title: '線對稱圖形', subtitle: '對稱軸判斷、對稱點與對稱邊、垂直平分性質', icon: '🦋', accent: 'bg-[#2F7D63]' },
+      { id: 'solid', title: '柱體、錐體與球', subtitle: '頂點、邊與面數計算、側面形狀、展開圖', icon: '🧊', accent: 'bg-[#4B56A6]' },
+      { id: 'circle', title: '圓與扇形進階', subtitle: '半徑直徑關係、時鐘角度、扇形複合推理', icon: '⭕', accent: 'bg-[#C47F17]' },
+      { id: 'mixed', title: '綜合隨機挑戰', subtitle: '跨單元隨機出題，全面檢核幾何精熟度！', icon: '🎲', accent: 'bg-[#C84B55]' }
+    ];
+
+    const DIFF_META = {
+      easy: { label: '基礎', fullLabel: '🌱 基礎探索', badgeClass: 'bg-[#D3EDE3] text-[#1D4E3D]', desc: '適合概念初學，聚焦基本名詞辨識與簡單圖形特徵。' },
+      medium: { label: '標準', fullLabel: '📘 標準精熟', badgeClass: 'bg-[#F7E0B0] text-[#6B4509]', desc: '符合五年級康軒課綱標準，涵蓋公式推論、內角和與雙向換算。' },
+      hard: { label: '進階', fullLabel: '🚀 進階挑戰', badgeClass: 'bg-[#D9DDF5] text-[#2B3370]', desc: '適合延伸挑戰，包含逆向推理、展開圖與複合角度應用。' },
+      adaptive: { label: '自適應', fullLabel: '🧠 自適應混合', badgeClass: 'bg-[#E4DED3] text-[#3D3831]', desc: '混合各級題目，依作答表現動態升級或提供基礎引導。' }
+    };
+
+    const STORAGE_KEY = 'g5_kanghsuan_geometry_v3';
+    let currentDifficulty = 'medium';
+    let userProgress = loadProgress();
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return { totalCorrect: 0, bestCombo: 0, units: {} };
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. 應用程式狀態與視圖控制
+    // =========================================================================
+    let currentUnitId = null;
+    let questions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let combo = 0;
+    let wrongList = [];
+    let answered = false;
+
+    function showView(viewId) {
+      ['homeView', 'quizView', 'resultView'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden-view', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      renderHome();
+      showView('homeView');
+    }
+
+    function setDifficulty(diff) {
+      currentDifficulty = diff;
+      document.querySelectorAll('#difficultySelector .diff-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.diff === diff);
+      });
+      document.getElementById('difficultyDesc').textContent = DIFF_META[diff].desc;
+      renderHome();
+    }
+
+    function renderHome() {
+      document.getElementById('statTotalCorrect').textContent = userProgress.totalCorrect || 0;
+      document.getElementById('statBestCombo').textContent = userProgress.bestCombo || 0;
+
+      const diffMeta = DIFF_META[currentDifficulty];
+      const container = document.getElementById('unitCardsContainer');
+      container.innerHTML = UNITS.map(u => {
+        const st = (userProgress.units && userProgress.units[u.id]) || { stars: 0, byDiff: {} };
+        const ds = st.byDiff && st.byDiff[currentDifficulty];
+        const starHtml = [1, 2, 3].map(i => `<span class="${i <= (st.stars || 0) ? 'text-[#E5A00D]' : 'text-[#E2DCD0]'}">★</span>`).join('');
+        return `
+          <div onclick="startUnit('${u.id}')" class="unit-card glass-card rounded-3xl p-5 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-12 h-12 rounded-2xl ${u.accent} text-white text-2xl flex items-center justify-center shadow-sm">${u.icon}</div>
+                <div class="text-right">
+                  <div class="text-lg tracking-widest leading-none">${starHtml}</div>
+                  <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${diffMeta.badgeClass}">${diffMeta.label}模式</span>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-lg font-black text-[#2D2A26]">${u.title}</h4>
+                <p class="text-xs sm:text-sm text-[#6B655D] mt-1">${u.subtitle}</p>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-[#EFE9DC] flex items-center justify-between gap-2">
+              <span class="text-xs font-bold ${ds ? 'text-[#3B6E8C]' : 'text-[#9B9388]'}">
+                ${ds ? `最高 ${ds.bestScore} 分（${ds.bestAccuracy}%）` : '此難度尚未挑戰'}
+              </span>
+              <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-[#2D2A26] text-white">開始 →</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function startUnit(unitId, customQuestions = null) {
+      currentUnitId = unitId;
+      questions = customQuestions || generateQuestions(unitId, currentDifficulty, 10);
+      currentIdx = 0;
+      score = 0;
+      combo = 0;
+      wrongList = [];
+      answered = false;
+
+      const unitMeta = UNITS.find(u => u.id === unitId);
+      document.getElementById('quizUnitBadge').textContent = customQuestions ? '🔁 錯題重練' : `${unitMeta.title}｜${DIFF_META[currentDifficulty].label}`;
+      document.getElementById('quizTotalNum').textContent = questions.length;
+      document.getElementById('quizScore').textContent = '0';
+      updateComboUI();
+      showView('quizView');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIdx];
+      const total = questions.length;
+      const pct = Math.round(((currentIdx + 1) / total) * 100);
+
+      document.getElementById('quizCurrentNum').textContent = currentIdx + 1;
+      document.getElementById('quizProgressPct').textContent = `${pct}%`;
+      document.getElementById('quizProgressBar').style.width = `${pct}%`;
+      document.getElementById('questionTypeTag').textContent = q.type || '選擇題';
+
+      const qMeta = DIFF_META[q.level] || DIFF_META.medium;
+      const diffTag = document.getElementById('questionDiffTag');
+      diffTag.textContent = qMeta.fullLabel;
+      diffTag.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${qMeta.badgeClass}`;
+
+      document.getElementById('questionText').textContent = q.text;
+      document.getElementById('questionSvgContainer').innerHTML = q.svg || '';
+      document.getElementById('svgCaption').classList.add('hidden');
+      document.getElementById('hintText').textContent = q.hint || '仔細觀察圖形的邊長與角度關係喔！';
+      document.getElementById('hintBox').classList.add('hidden');
+      document.getElementById('feedbackBox').classList.add('hidden');
+
+      const labels = ['A', 'B', 'C', 'D'];
+      document.getElementById('optionsContainer').innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectOption(${idx})" class="option-btn w-full p-3.5 sm:p-4 rounded-2xl border-2 border-[#E5DED2] bg-white flex items-center gap-3 font-bold text-[#2D2A26] text-sm sm:text-base">
+          <span class="w-7 h-7 rounded-lg bg-[#F3EFE6] text-[#5C5346] text-xs font-black flex items-center justify-center shrink-0">${labels[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function revealSvgHelper() {
+      const q = questions[currentIdx];
+      if (q && q.svgReveal) {
+        document.getElementById('questionSvgContainer').innerHTML = q.svgReveal;
+        document.getElementById('svgCaption').classList.remove('hidden');
+      }
+    }
+
+    function toggleHint() {
+      const box = document.getElementById('hintBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) revealSvgHelper();
+    }
+
+    function selectOption(idx) {
+      if (answered) return;
+      answered = true;
+      const q = questions[currentIdx];
+      const isCorrect = idx === q.answerIndex;
+      revealSvgHelper();
+
+      const btns = document.querySelectorAll('#optionsContainer button');
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answerIndex) {
+          btn.classList.remove('border-[#E5DED2]', 'bg-white');
+          btn.classList.add('border-[#2F7D63]', 'bg-[#EFF8F4]', 'text-[#1D4E3D]');
+        } else if (i === idx && !isCorrect) {
+          btn.classList.remove('border-[#E5DED2]', 'bg-white');
+          btn.classList.add('border-[#C84B55]', 'bg-[#FCEEEF]', 'text-[#8C2830]');
+        } else {
+          btn.style.opacity = '0.6';
+        }
+      });
+
+      const fbBox = document.getElementById('feedbackBox');
+      const fbIcon = document.getElementById('feedbackIcon');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const fbExp = document.getElementById('feedbackExplanation');
+
+      if (isCorrect) {
+        playCorrectSound();
+        combo += 1;
+        score += 10;
+        userProgress.totalCorrect = (userProgress.totalCorrect || 0) + 1;
+        userProgress.bestCombo = Math.max(userProgress.bestCombo || 0, combo);
+        saveProgress();
+        fbBox.className = 'rounded-2xl p-4 sm:p-5 border border-[#BFE0D4] bg-[#EFF8F4] text-[#1D4E3D] space-y-2';
+        fbIcon.textContent = '🎉';
+        fbTitle.textContent = combo >= 3 ? `答對了！連擊 ${combo} 題！` : '答對了！太棒了！';
+      } else {
+        playWrongSound();
+        combo = 0;
+        wrongList.push(q);
+        fbBox.className = 'rounded-2xl p-4 sm:p-5 border border-[#ECC0C4] bg-[#FCEEEF] text-[#7D242C] space-y-2';
+        fbIcon.textContent = '💡';
+        fbTitle.textContent = '再接再厲！來看看解題關鍵：';
+      }
+
+      document.getElementById('quizScore').textContent = score;
+      updateComboUI();
+      fbExp.innerHTML = q.explanation || '';
+      document.getElementById('nextQuestionBtn').textContent = currentIdx === questions.length - 1 ? '查看結果 →' : '下一題 →';
+      fbBox.classList.remove('hidden');
+    }
+
+    function updateComboUI() {
+      const badge = document.getElementById('quizComboBadge');
+      if (combo >= 2) {
+        document.getElementById('quizComboNum').textContent = combo;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < questions.length - 1) {
+        currentIdx += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      const total = questions.length;
+      const correctCount = total - wrongList.length;
+      const accuracy = Math.round((correctCount / total) * 100);
+      const stars = accuracy >= 90 ? 3 : accuracy >= 70 ? 2 : accuracy >= 40 ? 1 : 0;
+
+      if (!userProgress.units) userProgress.units = {};
+      const prev = userProgress.units[currentUnitId] || { stars: 0, byDiff: {} };
+      const byDiff = prev.byDiff || {};
+      const prevDiff = byDiff[currentDifficulty] || { bestScore: 0, bestAccuracy: 0 };
+      byDiff[currentDifficulty] = {
+        bestScore: Math.max(prevDiff.bestScore, score),
+        bestAccuracy: Math.max(prevDiff.bestAccuracy, accuracy)
+      };
+      userProgress.units[currentUnitId] = {
+        stars: Math.max(prev.stars || 0, stars),
+        byDiff
+      };
+      saveProgress();
+
+      const unitMeta = UNITS.find(u => u.id === currentUnitId);
+      document.getElementById('resultUnitName').textContent = `${unitMeta ? unitMeta.title : '練習'}（${DIFF_META[currentDifficulty].fullLabel}）`;
+      document.getElementById('resultScore').textContent = score;
+      document.getElementById('resultAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('resultBestScore').textContent = byDiff[currentDifficulty].bestScore;
+      document.getElementById('resultStars').innerHTML = [1, 2, 3].map(i => `<span class="${i <= stars ? 'text-[#E5A00D]' : 'text-[#E2DCD0]'}">★</span>`).join('');
+      document.getElementById('resultEmoji').textContent = accuracy >= 90 ? '🏆' : accuracy >= 70 ? '🎉' : '💪';
+      document.getElementById('resultHeadline').textContent = accuracy >= 90 ? '幾何大師就是你！' : accuracy >= 70 ? '表現很棒，繼續保持！' : '很不錯的練習，再試一次更熟練！';
+
+      const retryBtn = document.getElementById('retryWrongBtn');
+      if (wrongList.length > 0) {
+        document.getElementById('wrongCountNum').textContent = wrongList.length;
+        retryBtn.classList.remove('hidden');
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+      showView('resultView');
+    }
+
+    function retryWrongQuestions() {
+      if (wrongList.length === 0) return;
+      startUnit(currentUnitId, [...wrongList]);
+    }
+
+    function restartCurrentUnit() {
+      startUnit(currentUnitId);
+    }
+
+    // =========================================================================
+    // 6. 抽屜與自訂對話框
+    // =========================================================================
+    function openNotesDrawer() {
+      document.getElementById('notesDrawer').classList.add('open');
+    }
+    function closeNotesDrawer() {
+      document.getElementById('notesDrawer').classList.remove('open');
+    }
+
+    let modalConfirmCallback = null;
+
+    function showModal(title, message, onConfirm, confirmText = '確定') {
+      const modal = document.getElementById('customModal');
+      const titleEl = document.getElementById('modalTitle');
+      const msgEl = document.getElementById('modalMessage');
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+      if (!modal || !titleEl || !msgEl || !confirmBtn) return;
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      confirmBtn.textContent = confirmText;
+      modalConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customModal');
+      if (modal) modal.classList.remove('open');
+      modalConfirmCallback = null;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2600);
+    }
+
+    function confirmExitQuiz() {
+      showModal('確定要離開嗎？', '目前的作答進度將不會儲存，確定返回首頁嗎？', goHome, '確定離開');
+    }
+
+    function confirmResetProgress() {
+      showModal(
+        '確定要將紀錄歸零嗎？',
+        '確定要將所有練習紀錄、最高分與錯題歸零嗎？',
+        () => {
+          userProgress = { totalCorrect: 0, bestCombo: 0, units: {} };
+          wrongList = [];
+          score = 0;
+          combo = 0;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          closeModal();
+          renderHome();
+          showToast('已將所有紀錄歸零！');
+        },
+        '確定歸零'
+      );
+    }
+
+    // 啟動初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+      const cancelBtn = document.getElementById('modalCancelBtn');
+      const modal = document.getElementById('customModal');
+
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', () => {
+          const cb = modalConfirmCallback;
+          closeModal();
+          if (typeof cb === 'function') cb();
+        });
+      }
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', closeModal);
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+      }
+
+      setDifficulty('medium');
+    });
+  </script>
+</body>
+</html>
